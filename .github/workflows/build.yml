@@ -1,0 +1,15 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o NatsuMax.zip
+      - run: brew install xcodegen && cd NatsuMax && xcodegen
+      - run: cd NatsuMax && xcodebuild -project NatsuMax.xcodeproj -target NatsuMax -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/out build
+      - run: cd NatsuMax && mkdir Payload && cp -r out/Release-iphoneos/NatsuMax.app Payload/ && zip -r NatsuMax.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NatsuMax
+          path: NatsuMax/NatsuMax.ipa
